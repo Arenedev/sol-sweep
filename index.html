@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0b0d12" />
+<meta name="referrer" content="no-referrer" />
+<title>SolSweep — burn tokens &amp; reclaim SOL</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B9%3C/text%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-ChQvlNQS.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cpz_t4gW.css">
+</head>
+<body>
+<main id="app">
+  <header class="top">
+    <h1>🧹 SolSweep</h1>
+    <p class="sub">Scan accounts derived from a seed phrase, burn the junk tokens, close the accounts and reclaim the SOL rent.</p>
+  </header>
+
+  <section class="card" id="walletCard">
+    <h2><span class="step">1</span> Main wallet (fee payer)</h2>
+    <div id="walletDisconnected">
+      <button id="btnConnect" class="btn primary block">Connect Wallet</button>
+      <div id="walletHelp" class="muted small"></div>
+    </div>
+    <div id="walletConnected" hidden>
+      <div class="kv"><span class="k">Wallet</span><span class="v" id="walletName"></span></div>
+      <div class="kv"><span class="k">Address</span><span class="v mono wrap" id="walletAddr"></span></div>
+      <div class="kv"><span class="k">Balance</span><span class="v" id="walletBal">…</span></div>
+      <div class="row"><button id="btnRefreshBal" class="btn small">Refresh</button><button id="btnDisconnect" class="btn small danger">Disconnect</button></div>
+    </div>
+    <p class="note">Your connected wallet pays the small SOL gas fees to burn and close token accounts.</p>
+  </section>
+
+  <section class="card" id="seedCard">
+    <h2><span class="step">2</span> Seed phrase &amp; scan settings</h2>
+    <label class="lbl" for="seed">Seed phrase (12 or 24 words)</label>
+    <textarea id="seed" class="masked" rows="3" placeholder="word1 word2 word3 …" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true"></textarea>
+    <div class="row">
+      <button id="btnToggleSeed" class="btn small" type="button">Show</button>
+      <button id="btnClearSeed" class="btn small danger" type="button">Clear Seed</button>
+    </div>
+    <p class="muted small">Kept only in this page's memory. Never saved to localStorage, never sent anywhere.</p>
+
+    <details class="adv"><summary>Optional BIP-39 passphrase</summary>
+      <input id="passphrase" type="password" class="masked-input" placeholder="Passphrase (leave empty if you don't use one)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" />
+    </details>
+
+    <label class="lbl" for="pathKind">Derivation path</label>
+    <select id="pathKind">
+      <option value="standard" selected>m/44'/501'/i'/0'  — Phantom / Solflare (default)</option>
+      <option value="legacy">m/44'/501'/i'  — legacy</option>
+    </select>
+
+    <label class="lbl" for="count">How many accounts to scan</label>
+    <input id="count" type="text" inputmode="text" value="20" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+    <p class="muted small">A count like <b>20</b> scans accounts #0–#19. A range like <b>0-19</b> or <b>20-39</b> also works.</p>
+
+    <label class="lbl" for="rpc">Solana RPC URL</label>
+    <input id="rpc" type="url" value="https://api.mainnet-beta.solana.com" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+    <p class="muted small">The public RPC is rate-limited. A free Helius / QuickNode RPC works faster for large scans.</p>
+  </section>
+
+  <section class="card" id="destCard">
+    <h2><span class="step">3</span> Send reclaimed SOL to</h2>
+    <label class="radio"><input type="radio" name="dest" value="connected" checked /> <span>Connected main wallet</span></label>
+    <label class="radio"><input type="radio" name="dest" value="custom" /> <span>Custom pasted Solana address</span></label>
+    <input id="customDest" type="text" placeholder="Paste a Solana address" hidden autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+    <div id="destMsg" class="small"></div>
+  </section>
+
+  <section class="card" id="scanCard">
+    <h2><span class="step">4</span> Scan</h2>
+    <div class="row"><button id="btnScan" class="btn primary grow">Scan Accounts</button><button id="btnCancelScan" class="btn" hidden>Cancel</button></div>
+    <div id="scanStatus" class="status" aria-live="polite"></div>
+    <div id="summary" hidden></div>
+    <div id="accountsWrap" hidden>
+      <div class="row between"><h3>Accounts</h3><span><button id="btnSelAll" class="btn tiny">All</button> <button id="btnSelNone" class="btn tiny">None</button></span></div>
+      <div id="accounts"></div>
+    </div>
+  </section>
+
+  <section class="card" id="actionCard">
+    <h2><span class="step">5</span> Sweep</h2>
+    <label class="check"><input type="checkbox" id="sweepSol" /> <span>Also sweep remaining loose SOL from derived accounts</span></label>
+    <p class="muted small">Transfers the full SOL balance of each selected derived account (except the fee-payer / destination account) to the destination. Your connected wallet pays the fee.</p>
+    <div class="actions">
+      <button id="btnBurn" class="btn danger block" disabled>🔥 Burn All &amp; Reclaim SOL</button>
+      <button id="btnClose" class="btn block" disabled>Close Empty Accounts Only</button>
+    </div>
+    <div id="actionHint" class="muted small"></div>
+    <div id="runStatus" class="status" aria-live="polite"></div>
+    <div id="runSummary" hidden></div>
+    <div id="log" class="log"></div>
+  </section>
+
+  <footer>
+    <div class="badge">🔒 100% client-side. Your seed phrase never leaves your browser.</div>
+    <p class="muted small">Burning tokens is permanent. Double-check the list (NFT-like tokens are flagged) before confirming. Use at your own risk.</p>
+  </footer>
+</main>
+
+<div id="modalRoot"></div>
+</body>
+</html>
