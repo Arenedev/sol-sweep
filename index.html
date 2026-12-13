@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer" />
 <title>SolSweep — burn tokens &amp; reclaim SOL</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B9%3C/text%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/index-ChQvlNQS.js"></script>
+  <script type="module" crossorigin src="./assets/index-BnoAp4zH.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Cpz_t4gW.css">
 </head>
 <body>
@@ -58,8 +58,9 @@
     <p class="muted small">A count like <b>20</b> scans accounts #0–#19. A range like <b>0-19</b> or <b>20-39</b> also works.</p>
 
     <label class="lbl" for="rpc">Solana RPC URL</label>
-    <input id="rpc" type="url" value="https://api.mainnet-beta.solana.com" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
-    <p class="muted small">The public RPC is rate-limited. A free Helius / QuickNode RPC works faster for large scans.</p>
+    <input id="rpc" type="text" inputmode="url" placeholder="Default public RPC (or paste a Helius API key / RPC URL)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+    <div class="row"><button id="btnResetRpc" class="btn small" type="button">Reset to default</button><span id="rpcNote" class="muted small"></span></div>
+    <p class="muted small">Leave blank to use the default public RPC. You can paste a full Helius / QuickNode RPC URL, or just your Helius API key (e.g. <span class="mono">xxxxxxxx-xxxx-…</span>) and it will be turned into the Helius URL. Only this RPC setting is remembered on this device — never your seed phrase.</p>
   </section>
 
   <section class="card" id="destCard">
