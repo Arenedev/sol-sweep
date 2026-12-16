@@ -4,104 +4,180 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<meta name="theme-color" content="#0b0d12" />
+<meta name="theme-color" content="#0a0b0d" />
 <meta name="referrer" content="no-referrer" />
-<title>SolSweep — burn tokens &amp; reclaim SOL</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B9%3C/text%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/index-BnoAp4zH.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Cpz_t4gW.css">
+<title>SolSweep</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0d'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%2314c784' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-DY8r8Pq4.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D7wv4xO7.css">
 </head>
 <body>
-<main id="app">
-  <header class="top">
-    <h1>🧹 SolSweep</h1>
-    <p class="sub">Scan accounts derived from a seed phrase, burn the junk tokens, close the accounts and reclaim the SOL rent.</p>
-  </header>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22"><path d="M8 10h16M8 16h16M8 22h10" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span>
+      <span class="brand-name">SolSweep</span>
+    </div>
+    <div class="topbar-right">
+      <span class="net"><i></i>Mainnet</span>
+      <button id="btnTopWallet" class="btn btn-sm" type="button">Connect wallet</button>
+    </div>
+  </div>
+</header>
 
+<main id="app">
+  <div class="intro">
+    <h1>SolSweep</h1><p class="lead">Recover SOL from derived accounts</p>
+    <p class="muted">Scan the accounts derived from a seed phrase, then burn, collect or close their token accounts and reclaim the rent.</p>
+  </div>
+
+  <ol class="steps" id="stepper" aria-hidden="true">
+    <li data-step="1"><span>1</span>Wallet &amp; RPC</li>
+    <li data-step="2"><span>2</span>Seed &amp; scan</li>
+    <li data-step="3"><span>3</span>Action</li>
+    <li data-step="4"><span>4</span>Review</li>
+  </ol>
+
+  <!-- 1 -->
   <section class="card" id="walletCard">
-    <h2><span class="step">1</span> Main wallet (fee payer)</h2>
-    <div id="walletDisconnected">
+    <div class="card-h"><span class="step">1</span><div><h2>Wallet &amp; RPC</h2><p>The connected wallet pays the network fees.</p></div></div>
+
+    <div id="walletDisconnected" class="wallet-empty">
       <button id="btnConnect" class="btn primary block">Connect Wallet</button>
       <div id="walletHelp" class="muted small"></div>
     </div>
-    <div id="walletConnected" hidden>
-      <div class="kv"><span class="k">Wallet</span><span class="v" id="walletName"></span></div>
-      <div class="kv"><span class="k">Address</span><span class="v mono wrap" id="walletAddr"></span></div>
-      <div class="kv"><span class="k">Balance</span><span class="v" id="walletBal">…</span></div>
-      <div class="row"><button id="btnRefreshBal" class="btn small">Refresh</button><button id="btnDisconnect" class="btn small danger">Disconnect</button></div>
+    <div id="walletConnected" class="wallet-box" hidden>
+      <div class="wallet-row">
+        <span class="avatar" id="walletAvatar"></span>
+        <div class="wallet-meta">
+          <div class="wallet-name"><span id="walletName"></span><span class="dot-ok"></span></div>
+          <div class="mono muted small" id="walletAddr"></div>
+        </div>
+        <div class="wallet-bal"><div id="walletBal">…</div><div class="muted xs">balance</div></div>
+      </div>
+      <div class="row end"><button id="btnRefreshBal" class="btn btn-sm ghost" type="button">Refresh</button><button id="btnDisconnect" class="btn btn-sm ghost" type="button">Disconnect</button></div>
     </div>
     <p class="note">Your connected wallet pays the small SOL gas fees to burn and close token accounts.</p>
+
+    <div class="field">
+      <label class="lbl" for="rpc">Solana RPC endpoint</label>
+      <div class="input-row">
+        <input id="rpc" type="text" inputmode="url" placeholder="Default public RPC, or paste a Helius API key / RPC URL" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+        <button id="btnResetRpc" class="btn btn-sm" type="button">Reset</button>
+      </div>
+      <div id="rpcNote" class="muted small hint"></div>
+      <p class="muted small hint">Leave blank to use the default public RPC. Paste a Helius / QuickNode URL, or just your Helius API key (<span class="mono">xxxxxxxx-xxxx-…</span>). Only this RPC setting is remembered on this device.</p>
+    </div>
   </section>
 
+  <!-- 2 -->
   <section class="card" id="seedCard">
-    <h2><span class="step">2</span> Seed phrase &amp; scan settings</h2>
-    <label class="lbl" for="seed">Seed phrase (12 or 24 words)</label>
-    <textarea id="seed" class="masked" rows="3" placeholder="word1 word2 word3 …" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true"></textarea>
-    <div class="row">
-      <button id="btnToggleSeed" class="btn small" type="button">Show</button>
-      <button id="btnClearSeed" class="btn small danger" type="button">Clear Seed</button>
+    <div class="card-h"><span class="step">2</span><div><h2>Seed phrase &amp; scan</h2><p>Your seed phrase stays in this page's memory only.</p></div></div>
+
+    <div class="field">
+      <div class="lbl-row"><label class="lbl" for="seed">Seed phrase</label><span class="muted xs">12 or 24 words</span></div>
+      <textarea id="seed" class="masked" rows="3" placeholder="word1 word2 word3 …" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true"></textarea>
+      <div class="row">
+        <button id="btnToggleSeed" class="btn btn-sm ghost" type="button">Show</button>
+        <button id="btnClearSeed" class="btn btn-sm ghost" type="button">Clear Seed</button>
+      </div>
     </div>
-    <p class="muted small">Kept only in this page's memory. Never saved to localStorage, never sent anywhere.</p>
 
     <details class="adv"><summary>Optional BIP-39 passphrase</summary>
-      <input id="passphrase" type="password" class="masked-input" placeholder="Passphrase (leave empty if you don't use one)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" />
+      <input id="passphrase" type="password" placeholder="Leave empty if you don't use one" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" />
     </details>
 
-    <label class="lbl" for="pathKind">Derivation path</label>
-    <select id="pathKind">
-      <option value="standard" selected>m/44'/501'/i'/0'  — Phantom / Solflare (default)</option>
-      <option value="legacy">m/44'/501'/i'  — legacy</option>
-    </select>
+    <div class="grid2">
+      <div class="field">
+        <label class="lbl" for="pathKind">Derivation path</label>
+        <select id="pathKind">
+          <option value="standard" selected>m/44'/501'/i'/0' · Phantom / Solflare</option>
+          <option value="legacy">m/44'/501'/i' · legacy</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="lbl" for="count">Accounts to scan</label>
+        <input id="count" type="text" inputmode="text" value="20" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+      </div>
+    </div>
+    <p class="muted small hint">A count like <b>20</b> scans #0–#19. A range like <b>0-19</b> or <b>20-39</b> also works.</p>
 
-    <label class="lbl" for="count">How many accounts to scan</label>
-    <input id="count" type="text" inputmode="text" value="20" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
-    <p class="muted small">A count like <b>20</b> scans accounts #0–#19. A range like <b>0-19</b> or <b>20-39</b> also works.</p>
-
-    <label class="lbl" for="rpc">Solana RPC URL</label>
-    <input id="rpc" type="text" inputmode="url" placeholder="Default public RPC (or paste a Helius API key / RPC URL)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
-    <div class="row"><button id="btnResetRpc" class="btn small" type="button">Reset to default</button><span id="rpcNote" class="muted small"></span></div>
-    <p class="muted small">Leave blank to use the default public RPC. You can paste a full Helius / QuickNode RPC URL, or just your Helius API key (e.g. <span class="mono">xxxxxxxx-xxxx-…</span>) and it will be turned into the Helius URL. Only this RPC setting is remembered on this device — never your seed phrase.</p>
-  </section>
-
-  <section class="card" id="destCard">
-    <h2><span class="step">3</span> Send reclaimed SOL to</h2>
-    <label class="radio"><input type="radio" name="dest" value="connected" checked /> <span>Connected main wallet</span></label>
-    <label class="radio"><input type="radio" name="dest" value="custom" /> <span>Custom pasted Solana address</span></label>
-    <input id="customDest" type="text" placeholder="Paste a Solana address" hidden autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
-    <div id="destMsg" class="small"></div>
-  </section>
-
-  <section class="card" id="scanCard">
-    <h2><span class="step">4</span> Scan</h2>
-    <div class="row"><button id="btnScan" class="btn primary grow">Scan Accounts</button><button id="btnCancelScan" class="btn" hidden>Cancel</button></div>
+    <div class="row scan-row">
+      <button id="btnScan" class="btn primary grow">Scan Accounts</button>
+      <button id="btnCancelScan" class="btn" hidden>Cancel</button>
+    </div>
     <div id="scanStatus" class="status" aria-live="polite"></div>
+  </section>
+
+  <!-- results -->
+  <section class="card" id="scanCard" hidden>
+    <div class="card-h between">
+      <div class="inline"><span class="step">·</span><div><h2>Scan results</h2><p>Uncheck anything you want to keep.</p></div></div>
+    </div>
     <div id="summary" hidden></div>
     <div id="accountsWrap" hidden>
-      <div class="row between"><h3>Accounts</h3><span><button id="btnSelAll" class="btn tiny">All</button> <button id="btnSelNone" class="btn tiny">None</button></span></div>
+      <div class="list-h"><h3>Accounts</h3><span class="seg-mini"><button id="btnSelAll" class="btn tiny" type="button">Select all</button><button id="btnSelNone" class="btn tiny" type="button">None</button></span></div>
       <div id="accounts"></div>
     </div>
   </section>
 
+  <!-- 3 -->
   <section class="card" id="actionCard">
-    <h2><span class="step">5</span> Sweep</h2>
-    <label class="check"><input type="checkbox" id="sweepSol" /> <span>Also sweep remaining loose SOL from derived accounts</span></label>
-    <p class="muted small">Transfers the full SOL balance of each selected derived account (except the fee-payer / destination account) to the destination. Your connected wallet pays the fee.</p>
+    <div class="card-h"><span class="step">3</span><div><h2>Choose action</h2><p>Pick what to do with the selected accounts.</p></div></div>
+
+    <div class="seg" role="tablist" aria-label="Action">
+      <button type="button" role="tab" data-mode="burn" class="seg-b active" aria-selected="true">Burn &amp; reclaim</button>
+      <button type="button" role="tab" data-mode="collect" class="seg-b" aria-selected="false">Collect tokens</button>
+      <button type="button" role="tab" data-mode="close-empty" class="seg-b" aria-selected="false">Close empty</button>
+    </div>
+    <p id="modeDesc" class="muted small mode-desc"></p>
+
+    <div id="tokenDestBlock" class="subcard" hidden>
+      <div class="lbl">Send collected tokens to</div>
+      <div class="seg seg-sm" role="radiogroup">
+        <label class="seg-b"><input type="radio" name="tokdest" value="connected" checked /><span>Connected wallet</span></label>
+        <label class="seg-b"><input type="radio" name="tokdest" value="custom" /><span>Custom address</span></label>
+      </div>
+      <input id="customTokenDest" type="text" placeholder="Paste a Solana address" hidden autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+      <div id="tokenDestMsg" class="small addr-msg"></div>
+    </div>
+
+    <div class="subcard">
+      <div class="lbl">Send reclaimed SOL to</div>
+      <div class="seg seg-sm" role="radiogroup">
+        <label class="seg-b"><input type="radio" name="dest" value="connected" checked /><span>Connected wallet</span></label>
+        <label class="seg-b"><input type="radio" name="dest" value="custom" /><span>Custom address</span></label>
+      </div>
+      <input id="customDest" type="text" placeholder="Paste a Solana address" hidden autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+      <div id="destMsg" class="small addr-msg"></div>
+    </div>
+
+    <label class="check"><input type="checkbox" id="sweepSol" /><span><b>Also sweep loose SOL</b><small>Moves the full SOL balance of each selected derived account (except the fee payer and destination) to the SOL destination.</small></span></label>
+
+    <div class="plan-box" id="planBox"></div>
+
     <div class="actions">
-      <button id="btnBurn" class="btn danger block" disabled>🔥 Burn All &amp; Reclaim SOL</button>
-      <button id="btnClose" class="btn block" disabled>Close Empty Accounts Only</button>
+      <button id="btnBurn" class="btn primary block" data-mode="burn" disabled>Burn All &amp; Reclaim SOL</button>
+      <button id="btnCollect" class="btn primary block" data-mode="collect" disabled>Collect Tokens to One Wallet</button>
+      <button id="btnClose" class="btn block" data-mode="close-empty" disabled>Close Empty Accounts Only</button>
     </div>
     <div id="actionHint" class="muted small"></div>
-    <div id="runStatus" class="status" aria-live="polite"></div>
-    <div id="runSummary" hidden></div>
-    <div id="log" class="log"></div>
+
+    <div class="exec" id="execPanel">
+      <div class="card-h slim"><span class="step">4</span><div><h2>Review &amp; execute</h2></div></div>
+      <div id="runStatus" class="status" aria-live="polite"></div>
+      <div id="runSummary" hidden></div>
+      <div id="log" class="log"></div>
+    </div>
   </section>
 
   <footer>
-    <div class="badge">🔒 100% client-side. Your seed phrase never leaves your browser.</div>
-    <p class="muted small">Burning tokens is permanent. Double-check the list (NFT-like tokens are flagged) before confirming. Use at your own risk.</p>
+    <p class="sec"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg> 100% client-side. Your seed phrase never leaves your browser.</p>
+    <p class="muted small">Burning tokens is permanent. Review the list before confirming; tokens that look like NFTs are flagged. Use at your own risk.</p>
   </footer>
 </main>
 
 <div id="modalRoot"></div>
+<div id="toast" class="toast" hidden></div>
 </body>
 </html>
