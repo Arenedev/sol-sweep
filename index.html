@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer" />
 <title>SolSweep</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0d'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%2314c784' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/index-DY8r8Pq4.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-D7wv4xO7.css">
+  <script type="module" crossorigin src="./assets/index-CyFAOhNr.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DT5Q8muf.css">
 </head>
 <body>
 <header class="topbar">
@@ -57,7 +57,29 @@
       </div>
       <div class="row end"><button id="btnRefreshBal" class="btn btn-sm ghost" type="button">Refresh</button><button id="btnDisconnect" class="btn btn-sm ghost" type="button">Disconnect</button></div>
     </div>
-    <p class="note">Your connected wallet pays the small SOL gas fees to burn and close token accounts.</p>
+    <p class="note" id="feePayerNote">Your connected wallet pays the small SOL gas fees to burn and close token accounts.</p>
+
+    <div class="field" id="feePayerBlock">
+      <label class="lbl">Network fees paid by</label>
+      <div class="seg seg-sm" role="radiogroup" aria-label="Fee payer">
+        <label class="seg-b"><input type="radio" name="feepayer" value="connected" checked /><span>Connected wallet</span></label>
+        <label class="seg-b"><input type="radio" name="feepayer" value="gaskey" /><span>Gas-payer key</span></label>
+      </div>
+      <div id="gasKeyBlock" hidden>
+        <div class="lbl-row" style="margin-top:12px"><label class="lbl" for="gasKey">Gas-payer private key</label><span class="muted xs">in memory only</span></div>
+        <input id="gasKey" type="password" placeholder="Base58 secret key or [1,2,…] byte array" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" />
+        <div class="row">
+          <button id="btnToggleGasKey" class="btn btn-sm ghost" type="button">Show</button>
+          <button id="btnClearGasKey" class="btn btn-sm ghost" type="button">Clear</button>
+        </div>
+        <div id="gasKeyInfo" class="gaskey-info" hidden>
+          <div class="kv2"><span class="muted">Address</span><span class="mono" id="gasKeyAddr"></span></div>
+          <div class="kv2"><span class="muted">Balance</span><span id="gasKeyBal">…</span></div>
+        </div>
+        <div id="gasKeyMsg" class="small addr-msg"></div>
+        <p class="muted small hint">The browser signs every transaction with this key, so there are no wallet approval popups. Keep only a small amount of SOL in it (about 0.01 SOL). Swept funds still go to the destination you choose in step 3.</p>
+      </div>
+    </div>
 
     <div class="field">
       <label class="lbl" for="rpc">Solana RPC endpoint</label>
@@ -72,7 +94,14 @@
 
   <!-- 2 -->
   <section class="card" id="seedCard">
-    <div class="card-h"><span class="step">2</span><div><h2>Seed phrase &amp; scan</h2><p>Your seed phrase stays in this page's memory only.</p></div></div>
+    <div class="card-h"><span class="step">2</span><div><h2 id="step2Title">Seed phrase &amp; scan</h2><p>Secrets stay in this page's memory only.</p></div></div>
+
+    <div class="seg" role="tablist" aria-label="Source">
+      <button type="button" role="tab" data-source="seed" class="seg-b active" aria-selected="true">Seed phrase</button>
+      <button type="button" role="tab" data-source="keys" class="seg-b" aria-selected="false">Private keys</button>
+    </div>
+
+    <div id="seedSource">
 
     <div class="field">
       <div class="lbl-row"><label class="lbl" for="seed">Seed phrase</label><span class="muted xs">12 or 24 words</span></div>
@@ -102,6 +131,21 @@
     </div>
     <p class="muted small hint">A count like <b>20</b> scans #0–#19. A range like <b>0-19</b> or <b>20-39</b> also works.</p>
 
+    </div>
+
+    <div id="keysSource" hidden>
+      <div class="field">
+        <div class="lbl-row"><label class="lbl" for="privkeys">Private keys</label><span class="muted xs">one per line</span></div>
+        <textarea id="privkeys" class="masked" rows="4" placeholder="Paste one or many private keys&#10;base58 secret key, or [1,2,3,…] byte array" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true"></textarea>
+        <div class="row">
+          <button id="btnToggleKeys" class="btn btn-sm ghost" type="button">Show</button>
+          <button id="btnClearKeys" class="btn btn-sm ghost" type="button">Clear Keys</button>
+        </div>
+        <div id="keysInfo" class="small hint" aria-live="polite"></div>
+        <p class="muted small hint">Accepts base58 64-byte secret keys (Phantom / Solflare export), base58 32-byte seeds, and JSON byte arrays. Separate keys by new lines, spaces or commas. Duplicates are ignored. Keys are never stored or sent anywhere.</p>
+      </div>
+    </div>
+
     <div class="row scan-row">
       <button id="btnScan" class="btn primary grow">Scan Accounts</button>
       <button id="btnCancelScan" class="btn" hidden>Cancel</button>
@@ -129,6 +173,7 @@
       <button type="button" role="tab" data-mode="burn" class="seg-b active" aria-selected="true">Burn &amp; reclaim</button>
       <button type="button" role="tab" data-mode="collect" class="seg-b" aria-selected="false">Collect tokens</button>
       <button type="button" role="tab" data-mode="close-empty" class="seg-b" aria-selected="false">Close empty</button>
+      <button type="button" role="tab" data-mode="usdc" class="seg-b" aria-selected="false" id="modeUsdcTab" hidden>Sweep USDC</button>
     </div>
     <p id="modeDesc" class="muted small mode-desc"></p>
 
@@ -154,11 +199,14 @@
 
     <label class="check"><input type="checkbox" id="sweepSol" /><span><b>Also sweep loose SOL</b><small>Moves the full SOL balance of each selected derived account (except the fee payer and destination) to the SOL destination.</small></span></label>
 
+    <label class="check" id="autoSweepRow" hidden><input type="checkbox" id="autoSweep" /><span><b>Auto-sweep on paste</b><small id="autoSweepHint">Only with a gas-payer key and a valid destination. Pasting private keys then scans and sweeps USDC immediately, with no approval popups.</small></span></label>
+
     <div class="plan-box" id="planBox"></div>
 
     <div class="actions">
       <button id="btnBurn" class="btn primary block" data-mode="burn" disabled>Burn All &amp; Reclaim SOL</button>
       <button id="btnCollect" class="btn primary block" data-mode="collect" disabled>Collect Tokens to One Wallet</button>
+      <button id="btnUsdc" class="btn primary block" data-mode="usdc" disabled hidden>Sweep USDC &amp; Close</button>
       <button id="btnClose" class="btn block" data-mode="close-empty" disabled>Close Empty Accounts Only</button>
     </div>
     <div id="actionHint" class="muted small"></div>
